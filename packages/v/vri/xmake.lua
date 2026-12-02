@@ -60,11 +60,7 @@ package("vri")
             dep_configs.runtimes = package:runtimes()
         end
 
-        -- VRI's own target links every wasm build with -sGROWABLE_ARRAYBUFFERS=0 as a public flag (since
-        -- v0.1.5): Chrome rejects resizable array-buffer views in WebGPU's queue.writeBuffer. Emscripten 6.0.2
-        -- made growable array buffers the default under ALLOW_MEMORY_GROWTH; 6.0.3 reverted the default to 0,
-        -- so the flag keeps 6.0.2 from turning them on. Target-public flags do not cross the package boundary,
-        -- so export it to consumers here, for every backend.
+        -- VRI's target links wasm with this publicly since v0.1.5; target-public flags do not cross the package boundary.
         if package:is_plat("wasm") and (not package:version() or package:version():ge("0.1.5")) then
             package:add("ldflags", "-sGROWABLE_ARRAYBUFFERS=0")
         end
