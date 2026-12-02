@@ -6,6 +6,7 @@ package("vri")
     add_urls("https://github.com/zzxzzk115/VRI/archive/refs/tags/$(version).tar.gz",
              "https://github.com/zzxzzk115/VRI.git")
 
+    add_versions("v0.3.11", "b4a0bb2ee65409d5f72c502f88ab66f1279f9c11c4c1d686135d2499bc73c33c")
     add_versions("v0.3.10", "bf025c47586eb21be1dec305def39842facf1c5b3fb2985e9336c463f1c60905")
     add_versions("v0.3.9", "b8f9c7c42b8a1e47b94b050734dbab5b23db342672c565fa2867b5fb6ee684d2")
     add_versions("v0.3.8", "71e345c01ad91d2f7f70d5350431726dbb83064f9d23dc945de248a2468ce990")
@@ -57,6 +58,14 @@ package("vri")
         local dep_configs = {}
         if package:is_plat("windows") and package:runtimes() then
             dep_configs.runtimes = package:runtimes()
+        end
+
+        -- VRI's own target links every wasm build with -sGROWABLE_ARRAYBUFFERS=0 as a public flag (since
+        -- v0.1.5): Emscripten 6.0.2 turned growable array buffers on under ALLOW_MEMORY_GROWTH, and Chrome
+        -- rejects those resizable views in WebGPU's queue.writeBuffer. Target-public flags do not cross the
+        -- package boundary, so export it to consumers here, for every backend.
+        if package:is_plat("wasm") and (not package:version() or package:version():ge("0.1.5")) then
+            package:add("ldflags", "-sGROWABLE_ARRAYBUFFERS=0")
         end
 
         -- Dependency set per backend, matching VRI's external/xmake.lua.
