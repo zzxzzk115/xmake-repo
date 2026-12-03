@@ -6,6 +6,7 @@ package("vri")
     add_urls("https://github.com/zzxzzk115/VRI/archive/refs/tags/$(version).tar.gz",
              "https://github.com/zzxzzk115/VRI.git")
 
+    add_versions("v0.3.13", "c74724d5bb03b695db8376901c32a97d29318ee4f332b17ec010757d16ac3efa")
     add_versions("v0.3.12", "75e2acf33f12be87da30cef8e4dd21529885c7670d1ee6bdfad4e539a459b55e")
     add_versions("v0.3.11", "b4a0bb2ee65409d5f72c502f88ab66f1279f9c11c4c1d686135d2499bc73c33c")
     add_versions("v0.3.10", "bf025c47586eb21be1dec305def39842facf1c5b3fb2985e9336c463f1c60905")
