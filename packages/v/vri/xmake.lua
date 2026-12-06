@@ -6,6 +6,7 @@ package("vri")
     add_urls("https://github.com/zzxzzk115/VRI/archive/refs/tags/$(version).tar.gz",
              "https://github.com/zzxzzk115/VRI.git")
 
+    add_versions("v0.3.15", "612ba0629f63668db2cf81323d533e4e8a0b4b5c1bbe4dce654d773d5c5657d4")
     add_versions("v0.3.14", "390c6dcfd93d0d37de8c7063606529a0400cfe7c86347d0153be44e58cd2f57d")
     add_versions("v0.3.13", "c74724d5bb03b695db8376901c32a97d29318ee4f332b17ec010757d16ac3efa")
     add_versions("v0.3.12", "75e2acf33f12be87da30cef8e4dd21529885c7670d1ee6bdfad4e539a459b55e")
@@ -66,6 +67,10 @@ package("vri")
         -- VRI's target links wasm with this publicly since v0.1.5; target-public flags do not cross the package boundary.
         if package:is_plat("wasm") and (not package:version() or package:version():ge("0.1.5")) then
             package:add("ldflags", "-sGROWABLE_ARRAYBUFFERS=0")
+        end
+        -- Since v0.3.15 VRI is compiled with WebAssembly exception handling on wasm and links with it publicly.
+        if package:is_plat("wasm") and (not package:version() or package:version():ge("0.3.15")) then
+            package:add("ldflags", "-fwasm-exceptions")
         end
 
         -- Dependency set per backend, matching VRI's external/xmake.lua.
