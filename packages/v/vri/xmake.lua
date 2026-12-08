@@ -6,6 +6,7 @@ package("vri")
     add_urls("https://github.com/zzxzzk115/VRI/archive/refs/tags/$(version).tar.gz",
              "https://github.com/zzxzzk115/VRI.git")
 
+    add_versions("v0.4.0", "341db0cae526a81fb21f13b5e8e09d81debd9a571459ed01bf03737994c4bcbc")
     add_versions("v0.3.15", "612ba0629f63668db2cf81323d533e4e8a0b4b5c1bbe4dce654d773d5c5657d4")
     add_versions("v0.3.14", "390c6dcfd93d0d37de8c7063606529a0400cfe7c86347d0153be44e58cd2f57d")
     add_versions("v0.3.13", "c74724d5bb03b695db8376901c32a97d29318ee4f332b17ec010757d16ac3efa")
@@ -156,8 +157,16 @@ package("vri")
         if package:config("wgpu") then
             -- The webgpu-sdk each VRI release requires in its external/xmake.lua (a branch build
             -- takes the newest). v0.3.7 dropped the per-slice copy workaround that v0.1.3's patched
-            -- wgpu-native makes unnecessary.
-            if not package:version() or package:version():ge("0.3.7") then
+            -- wgpu-native makes unnecessary. v0.4.0 moved desktop WebGPU to Dawn (webgpu-sdk v0.2.1), a static
+            -- library for the MT / MTd runtime that takes this package's runtime to pick its library.
+            if not package:version() or package:version():ge("0.4.0") then
+                if package:is_plat("windows") and package:has_runtime("MD", "MDd") then
+                    raise("package(vri): the WebGPU backend (configs.wgpu) cannot be used with runtimes %s: "
+                          .. "webgpu-sdk's Dawn library is built for the static CRT (MT, MTd) only; "
+                          .. "set wgpu = false or use MT / MTd", package:runtimes())
+                end
+                package:add("deps", "webgpu-sdk v0.2.1", {configs = dep_configs})
+            elseif package:version():ge("0.3.7") then
                 package:add("deps", "webgpu-sdk v0.1.3")
             else
                 package:add("deps", "webgpu-sdk v0.1.2")
