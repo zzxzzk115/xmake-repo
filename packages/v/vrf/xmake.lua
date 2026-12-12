@@ -125,6 +125,10 @@ package("vrf")
         if package:version():ge("0.1.2") then
             configs.vrf_bake_bc7_simd = package:config("bake_bc7_simd")
         end
+        -- The released sources require tinygltf without a version. tinygltf 3 renamed its
+        -- headers (tiny_gltf.h -> tiny_gltf_v3.h), so the glTF loader needs the 2.9 series.
+        io.replace("external/xmake.lua", 'add_requires("tinygltf")',
+                   'add_requires("tinygltf 2.9.x")', {plain = true})
         import("package.tools.xmake").install(package, configs)
     end)
 
