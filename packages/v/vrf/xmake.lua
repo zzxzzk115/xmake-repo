@@ -6,6 +6,7 @@ package("vrf")
     add_urls("https://github.com/zzxzzk115/VRI-Framework/archive/refs/tags/$(version).tar.gz",
              "https://github.com/zzxzzk115/VRI-Framework.git")
 
+    add_versions("v0.1.4", "0910ea9318366e38df06f0b9f8c70ef7dcb075157d5eb7295a37f1676d28fde9")
     add_versions("v0.1.3", "7f872d094ffa2844d3fa3f0c2e3feae339082e50e36fa11821dd188c5f356e07")
     add_versions("v0.1.2", "e85efb3a114c747f5cef4e9b134ff19ebc516f46488a570e93cd8487cb63cf5c")
     add_versions("v0.1.1", "a0c03a78ce21c1b628c58f577fac6b0496179a64ade4a704457f32af93cfcf42")
