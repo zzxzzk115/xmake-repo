@@ -6,6 +6,7 @@ package("vrf")
     add_urls("https://github.com/zzxzzk115/VRI-Framework/archive/refs/tags/$(version).tar.gz",
              "https://github.com/zzxzzk115/VRI-Framework.git")
 
+    add_versions("v0.1.5", "bd90e88a01686cec712fd944c7bdba95a33cfbe0fd7298e15008d0ac94254133")
     add_versions("v0.1.4", "0910ea9318366e38df06f0b9f8c70ef7dcb075157d5eb7295a37f1676d28fde9")
     add_versions("v0.1.3", "7f872d094ffa2844d3fa3f0c2e3feae339082e50e36fa11821dd188c5f356e07")
     add_versions("v0.1.2", "e85efb3a114c747f5cef4e9b134ff19ebc516f46488a570e93cd8487cb63cf5c")
@@ -23,6 +24,7 @@ package("vrf")
     add_configs("openxr",   {description = "Enable OpenXR support (vrf::xr)",  default = false, type = "boolean"})
     add_configs("vplot",    {description = "Enable the vplot plotting integration", default = false, type = "boolean"})
     add_configs("draco",    {description = "Enable Draco-compressed glTF",     default = false, type = "boolean"})
+    add_configs("download", {description = "Enable file download and zip extraction (libcurl, miniz; v0.1.5+)", default = false, type = "boolean"})
     add_configs("tracy",    {description = "Enable Tracy profiler zones",      default = false, type = "boolean"})
 
     -- Backend selection, forwarded to the vri package (same option set as vri's own).
@@ -92,6 +94,10 @@ package("vrf")
             package:add("deps", "openxr", {configs = dep_configs})
             package:add("deps", "vulkan-headers 1.4.335")
         end
+        if package:config("download") and package:version():ge("0.1.5") then
+            package:add("defines", "VRF_WITH_DOWNLOAD")
+            package:add("deps", "libcurl", "miniz", {configs = dep_configs})
+        end
         if package:config("tracy") then
             package:add("defines", "VRF_WITH_TRACY", "TRACY_ENABLE")
             package:add("deps", "tracy", {configs = dep_configs})
@@ -123,6 +129,9 @@ package("vrf")
             vrf_backend_d3d12  = package:config("d3d12"),
             vrf_backend_metal  = package:config("metal"),
         }
+        if package:version():ge("0.1.5") then
+            configs.vrf_with_download = package:config("download")
+        end
         if package:version():ge("0.1.2") then
             configs.vrf_bake_bc7_simd = package:config("bake_bc7_simd")
         end
