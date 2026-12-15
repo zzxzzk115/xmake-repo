@@ -6,6 +6,7 @@ package("vrf")
     add_urls("https://github.com/zzxzzk115/VRI-Framework/archive/refs/tags/$(version).tar.gz",
              "https://github.com/zzxzzk115/VRI-Framework.git")
 
+    add_versions("v0.1.6", "3388d0a91ad360cb82a3bc593a473ed4478a254cd05c60725aeb448433db3e6f")
     add_versions("v0.1.5", "bd90e88a01686cec712fd944c7bdba95a33cfbe0fd7298e15008d0ac94254133")
     add_versions("v0.1.4", "0910ea9318366e38df06f0b9f8c70ef7dcb075157d5eb7295a37f1676d28fde9")
     add_versions("v0.1.3", "7f872d094ffa2844d3fa3f0c2e3feae339082e50e36fa11821dd188c5f356e07")
@@ -56,8 +57,9 @@ package("vrf")
             metal  = package:config("metal"),
         }
         if dep_configs.runtimes then vri_configs.runtimes = dep_configs.runtimes end
-        local vri_version = package:version():ge("0.1.3") and "v0.1.18" or
-                            (package:version():ge("0.1.1") and "v0.1.17" or "v0.1.15")
+        local vri_version = package:version():ge("0.1.6") and "v0.5.1" or
+                            (package:version():ge("0.1.3") and "v0.1.18" or
+                            (package:version():ge("0.1.1") and "v0.1.17" or "v0.1.15"))
         package:add("deps", "vri " .. vri_version, {configs = vri_configs})
 
         -- vshadersystem is confined to shader_library.cpp (PImpl) so its headers stay out of the
@@ -91,7 +93,13 @@ package("vrf")
         if package:config("vplot") then package:add("defines", "VRF_WITH_VPLOT") end
         if package:config("openxr") then
             package:add("defines", "VRF_WITH_OPENXR")
-            package:add("deps", "openxr", {configs = dep_configs})
+            -- From v0.1.6 vrf links the OpenXR loader as a shared library on macOS, where
+            -- the static loader hides the libc++ exception RTTI from the application.
+            local openxr_configs = table.copy(dep_configs)
+            if package:version():ge("0.1.6") and package:is_plat("macosx") then
+                openxr_configs.shared = true
+            end
+            package:add("deps", "openxr", {configs = openxr_configs})
             package:add("deps", "vulkan-headers 1.4.335")
         end
         if package:config("download") and package:version():ge("0.1.5") then
